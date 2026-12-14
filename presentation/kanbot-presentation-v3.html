@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanbot — Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12);
+    --text: #f8fafc; --muted: #94a3b8;
+    --violet: #8b5cf6; --cyan: #22d3ee; --pink: #f472b6; --amber: #fbbf24; --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+
+  .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .35; z-index: 0; animation: drift 14s ease-in-out infinite alternate; }
+  .b1 { width: 480px; height: 480px; background: var(--violet); top: -120px; right: -100px; }
+  .b2 { width: 420px; height: 420px; background: var(--cyan); bottom: -140px; left: -120px; animation-delay: -5s; }
+  .b3 { width: 300px; height: 300px; background: var(--pink); top: 40%; left: 40%; animation-delay: -9s; opacity: .18; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(60px,40px) scale(1.15); } }
+
+  .deck { position: relative; z-index: 1; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0; padding: 6vh 7vw;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; transform: translateX(-40px) scale(.98); pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+  .slide.active .reveal { animation: rise .7s ease both; }
+  .slide.active .reveal:nth-child(2) { animation-delay: .12s; }
+  .slide.active .reveal:nth-child(3) { animation-delay: .24s; }
+  .slide.active .reveal:nth-child(4) { animation-delay: .36s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+  .kicker { align-self: flex-start; font-size: 16px; font-weight: 800; letter-spacing: 1px; padding: 8px 18px; border-radius: 999px; margin-bottom: 18px; background: linear-gradient(90deg, var(--violet), var(--cyan)); color: #fff; }
+  h1 { font-size: clamp(60px, 9vw, 130px); font-weight: 900; line-height: 1; }
+  h2 { font-size: clamp(28px, 3.8vw, 54px); font-weight: 900; line-height: 1.15; margin-bottom: 22px; }
+  .grad { background: linear-gradient(90deg, var(--violet), var(--cyan), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: clamp(20px, 2.2vw, 28px); color: var(--muted); line-height: 1.6; max-width: 820px; }
+  .glass { background: var(--card); border: 1px solid var(--line); border-radius: 22px; backdrop-filter: blur(10px); }
+
+  /* ── Hello intro ── */
+  .hello { align-items: center; text-align: center; }
+  .hello-word { font-size: clamp(90px, 16vw, 230px); font-weight: 900; line-height: 1; }
+  .hello-word .ch { display: inline-block; opacity: 0; transform: translateY(60px) scale(.6); }
+  .slide.active .hello-word .ch { animation: pop .7s cubic-bezier(.2,1.4,.4,1) forwards; animation-delay: calc(var(--i) * .09s + .2s); }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  .wave { display: inline-block; transform-origin: 70% 70%; margin-left: 20px; font-size: .8em; }
+  .slide.active .wave { animation: wave 1.2s ease-in-out .9s 3; }
+  @keyframes wave { 0%,100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-12deg); } }
+  .hello-sub { margin-top: 34px; font-size: clamp(22px, 2.8vw, 36px); color: var(--muted); opacity: 0; }
+  .slide.active .hello-sub { animation: fade 1s ease 1.6s forwards; }
+  .hello-sub b { color: var(--text); }
+  .hello-tag { margin-top: 26px; opacity: 0; font-size: 20px; font-weight: 700; padding: 12px 26px; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+  .slide.active .hello-tag { animation: fade 1s ease 2.2s forwards; }
+  @keyframes fade { to { opacity: 1; } }
+  .ring { position: absolute; width: 520px; height: 520px; border-radius: 50%; border: 2px solid var(--cyan); opacity: 0; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .slide.active .ring { animation: ring 2.6s ease-out infinite; }
+  .ring.r2 { animation-delay: 1.3s !important; }
+  @keyframes ring { 0% { opacity: .6; transform: translate(-50%,-50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.6); } }
+
+  /* ── Title ── */
+  .title-wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .title-wrap .logo-big { width: 240px; height: 240px; border-radius: 56px; background: linear-gradient(135deg, var(--violet), var(--cyan)); display: flex; align-items: center; justify-content: center; font-size: 110px; box-shadow: 0 30px 80px rgba(139,92,246,.45); margin: 0 auto; animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+  /* ── Problem / solution ── */
+  .problem-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .p-card { padding: 32px 26px; min-height: 240px; display: flex; flex-direction: column; gap: 12px; }
+  .p-icon { font-size: 50px; }
+  .p-card h3 { font-size: 24px; font-weight: 800; }
+  .p-card p { font-size: 18px; color: var(--muted); line-height: 1.6; }
+  .pipeline { position: relative; display: flex; justify-content: space-between; margin-top: 30px; }
+  .pipeline::before { content: ""; position: absolute; top: 44px; left: 8%; right: 8%; height: 4px; background: linear-gradient(90deg, var(--violet), var(--cyan), var(--pink), var(--amber), var(--green)); border-radius: 4px; }
+  .node { position: relative; z-index: 1; width: 19%; text-align: center; }
+  .node .dot { width: 88px; height: 88px; margin: 0 auto 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; background: #0b0f1a; border: 3px solid var(--c); box-shadow: 0 0 30px var(--c); }
+  .node h3 { font-size: 22px; font-weight: 800; }
+  .node p { font-size: 16px; color: var(--muted); margin-top: 6px; }
+
+  /* ── Screenshot slides ── */
+  .shot-title h2 { font-size: clamp(24px, 3.2vw, 44px); margin-bottom: 16px; }
+  .frame { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #fff; }
+  .frame img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
+  .solo .frame { max-width: 1000px; margin: 0 auto; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .duo .frame img { max-height: 56vh; }
+  .cap { margin-top: 14px; font-size: 20px; color: var(--muted); text-align: center; }
+  .cap b { color: var(--text); }
+  .split { display: grid; grid-template-columns: 1.25fr .75fr; gap: 32px; align-items: center; }
+  .side { display: grid; gap: 14px; }
+  .side div { padding: 16px 20px; font-size: 18px; line-height: 1.5; color: #e2e8f0; border-left: 4px solid var(--c); }
+  .side div b { display: block; font-size: 20px; color: var(--text); margin-bottom: 4px; }
+
+  /* ── Tech ── */
+  .stack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 28px; }
+  .tech { padding: 20px 10px; text-align: center; }
+  .tech .t-ico { font-size: 36px; margin-bottom: 8px; }
+  .tech b { font-size: 16px; }
+  .eng { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .eng div { padding: 20px 22px; font-size: 18px; line-height: 1.5; color: #e2e8f0; border-left: 4px solid var(--c); }
+
+  /* ── Closing ── */
+  .closing { text-align: center; align-items: center; }
+  .closing .quote { font-size: clamp(30px, 4.2vw, 56px); font-weight: 900; line-height: 1.35; max-width: 1100px; }
+  .closing .small { font-size: 24px; color: var(--muted); margin-bottom: 24px; }
+  .thanks { margin-top: 50px; font-size: 56px; font-weight: 900; }
+
+  /* ── Controls ── */
+  .progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--violet), var(--cyan)); transition: width .4s; z-index: 10; }
+  .dots { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); cursor: pointer; transition: all .3s; }
+  .dots i.on { background: var(--cyan); width: 26px; border-radius: 999px; }
+  .nav { position: fixed; bottom: 18px; right: 24px; display: flex; gap: 10px; z-index: 10; }
+  .nav button { background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 10px 18px; border-radius: 12px; font-size: 16px; cursor: pointer; font-family: inherit; }
+  .nav button:hover { background: rgba(255,255,255,.14); }
+
+  @media (max-width: 900px) {
+    .title-wrap, .duo, .split, .eng { grid-template-columns: 1fr; }
+    .problem-cards, .stack { grid-template-columns: 1fr 1fr; }
+    .pipeline { flex-direction: column; align-items: center; gap: 24px; }
+    .pipeline::before { display: none; }
+    .node { width: 100%; }
+    .slide { overflow-y: auto; justify-content: flex-start; padding: 8vh 6vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="progress" id="progress"></div>
+
+<div class="deck">
+
+  <!-- 0. Hello intro -->
+  <section class="slide hello active">
+    <div class="ring"></div><div class="ring r2"></div>
+    <div class="hello-word">
+      <span class="ch" style="--i:0">H</span><span class="ch" style="--i:1">e</span><span class="ch" style="--i:2">l</span><span class="ch" style="--i:3">l</span><span class="ch" style="--i:4">o</span><span class="wave">👋</span>
+    </div>
+    <p class="hello-sub">I'm <b>Ghayth</b>, and today I'll be presenting <b>Kanbot</b></p>
+    <span class="hello-tag">Let's see Kanbot in action</span>
+  </section>
+
+  <!-- 1. Problem -->
+  <section class="slide">
+    <span class="kicker reveal">01 · The Problem</span>
+    <h2 class="reveal">Task tools record your work… but they don't decide for you</h2>
+    <div class="problem-cards">
+      <div class="glass p-card reveal"><div class="p-icon">📝</div><h3>Just a list</h3><p>They store tasks, but never tell you what to prioritize</p></div>
+      <div class="glass p-card reveal"><div class="p-icon">⏳</div><h3>Wasted time</h3><p>Organizing the backlog and planning sprints is entirely manual and tedious</p></div>
+      <div class="glass p-card reveal"><div class="p-icon">🔍</div><h3>Hard to review</h3><p>No clear way to know why a sprint succeeded or failed</p></div>
+    </div>
+  </section>
+
+  <!-- 2. Existing solutions spectrum -->
+  <section class="slide">
+    <span class="kicker reveal">02 · Existing Solutions</span>
+    <h2 class="reveal">There are tools out there — but they sit at extremes</h2>
+    <div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:0;margin-top:10px">
+
+      <!-- Too complex -->
+      <div class="glass reveal" style="padding:36px 32px;border-top:4px solid var(--violet)">
+        <div style="font-size:52px;margin-bottom:16px">🏢</div>
+        <h3 style="font-size:28px;font-weight:800;margin-bottom:12px">Too Complex</h3>
+        <p style="font-size:20px;color:var(--muted);margin-bottom:20px">Powerful but heavy — takes hours to configure before you can even start working.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <span style="background:rgba(139,92,246,.2);border:1px solid var(--violet);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Jira</span>
+          <span style="background:rgba(139,92,246,.2);border:1px solid var(--violet);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Linear</span>
+          <span style="background:rgba(139,92,246,.2);border:1px solid var(--violet);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Azure DevOps</span>
+        </div>
+        <ul style="margin-top:18px;padding-left:20px;color:var(--muted);font-size:17px;line-height:2">
+          <li>Steep learning curve</li>
+          <li>Too many settings &amp; plugins</li>
+          <li>Overkill for small teams</li>
+        </ul>
+      </div>
+
+      <!-- VS divider -->
+      <div style="text-align:center">
+        <div style="font-size:22px;font-weight:900;color:var(--muted);letter-spacing:2px">VS</div>
+        <div style="width:2px;height:80px;background:var(--line);margin:12px auto"></div>
+      </div>
+
+      <!-- Too simple -->
+      <div class="glass reveal" style="padding:36px 32px;border-top:4px solid var(--cyan)">
+        <div style="font-size:52px;margin-bottom:16px">📌</div>
+        <h3 style="font-size:28px;font-weight:800;margin-bottom:12px">Too Simple</h3>
+        <p style="font-size:20px;color:var(--muted);margin-bottom:20px">Great to start, but you quickly outgrow it — no AI, no sprint planning, no reviews.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <span style="background:rgba(34,211,238,.15);border:1px solid var(--cyan);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Trello</span>
+          <span style="background:rgba(34,211,238,.15);border:1px solid var(--cyan);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Notion</span>
+          <span style="background:rgba(34,211,238,.15);border:1px solid var(--cyan);padding:6px 16px;border-radius:999px;font-size:16px;font-weight:700">Sticky notes</span>
+        </div>
+        <ul style="margin-top:18px;padding-left:20px;color:var(--muted);font-size:17px;line-height:2">
+          <li>No sprint structure</li>
+          <li>No AI assistance</li>
+          <li>No retrospective insight</li>
+        </ul>
+      </div>
+
+    </div>
+    <p class="reveal" style="text-align:center;margin-top:22px;font-size:20px;color:var(--muted)">
+      There's a gap in the middle — <b style="color:var(--text)">structured enough to plan, simple enough to use, smart enough to help.</b>
+    </p>
+  </section>
+
+  <!-- 3. Title -->
+  <section class="slide">
+    <div class="title-wrap">
+      <div>
+        <span class="kicker reveal">Graduation Project · Front-end</span>
+        <h1 class="reveal grad">Kanbot</h1>
+        <p class="lead reveal" style="margin-top:22px">An AI-powered workspace for task management and sprint planning — your assistant that suggests, plans, and learns with you.</p>
+        <p class="reveal" style="margin-top:24px;font-size:22px;font-weight:700">Ghayth Mobayed</p>
+      </div>
+      <div class="reveal">
+        <div class="logo-big" style="background:none;box-shadow:0 30px 80px rgba(79,70,229,.5);overflow:hidden;padding:0;">
+          <img src="logo.svg" alt="Kanbot logo" style="width:100%;height:100%;object-fit:cover;border-radius:56px;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Who is this for -->
+  <section class="slide">
+    <span class="kicker reveal">03 · Who Is This For?</span>
+    <h2 class="reveal">Built for anyone who plans work in sprints</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px">
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--violet)">
+        <div class="p-icon">👩‍💻</div>
+        <h3>Solo Developers</h3>
+        <p>Building a side project or freelancing — want structure without the overhead of a full PM tool.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--cyan)">
+        <div class="p-icon">👥</div>
+        <h3>Small Teams</h3>
+        <p>2–5 people who need sprint planning and task tracking but find Jira overkill for their scale.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--pink)">
+        <div class="p-icon">🎓</div>
+        <h3>Students &amp; Learners</h3>
+        <p>Working on graduation projects or bootcamp assignments — need something simple that still teaches real workflow habits.</p>
+      </div>
+
+    </div>
+    <div class="glass reveal" style="margin-top:20px;padding:18px 26px;border-left:4px solid var(--amber);font-size:19px;color:var(--muted)">
+      Anyone who wants <b style="color:var(--text)">AI to help them plan smarter</b>, not just store tasks.
+    </div>
+  </section>
+
+  <!-- 5. Solution pipeline -->
+  <section class="slide">
+    <span class="kicker reveal">04 · The Solution</span>
+    <h2 class="reveal">Kanbot: the full work cycle</h2>
+    <div class="pipeline reveal">
+      <div class="node" style="--c:var(--violet)"><div class="dot">1</div><h3>Projects</h3><p>Your workspace</p></div>
+      <div class="node" style="--c:var(--cyan)"><div class="dot">2</div><h3>Backlog</h3><p>Organise tasks</p></div>
+      <div class="node" style="--c:var(--pink)"><div class="dot">3</div><h3>Sprint Plan</h3><p>AI planning</p></div>
+      <div class="node" style="--c:var(--amber)"><div class="dot">4</div><h3>Active Board</h3><p>Execution</p></div>
+      <div class="node" style="--c:var(--green)"><div class="dot">5</div><h3>Summary</h3><p>AI review</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Live Demo -->
+  <section class="slide" id="demo-slide">
+    <span class="kicker reveal">05 · Live Demo</span>
+    <h2 class="reveal" style="margin-bottom:16px">Kanbot in action — 2× speed</h2>
+    <div class="reveal" style="position:relative;max-width:960px;margin:0 auto;width:100%;">
+      <div style="border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);">
+        <video
+          id="demo-video"
+          src="demo-video.webm"
+          style="display:block;width:100%;max-height:65vh;background:#000;"
+          controls
+          preload="metadata"
+        ></video>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 4px;">
+        <p style="font-size:18px;color:var(--muted);">
+          Playing at <b style="color:var(--cyan);">2×</b> speed · use controls to pause or scrub
+        </p>
+        <div style="display:flex;gap:10px;">
+          <button onclick="setSpeed(1)"  id="btn-1x"  style="background:var(--card);color:var(--muted);border:1px solid var(--line);padding:6px 16px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;">1×</button>
+          <button onclick="setSpeed(1.5)" id="btn-15x" style="background:var(--card);color:var(--muted);border:1px solid var(--line);padding:6px 16px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;">1.5×</button>
+          <button onclick="setSpeed(2)"  id="btn-2x"  style="background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff;border:none;padding:6px 16px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:700;">2×</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Tech stack -->
+  <section class="slide">
+    <span class="kicker reveal">06 · Under the Hood</span>
+    <h2 class="reveal">Deliberate technology choices</h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--violet);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">⚛️</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">React 19</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(139,92,246,.2);color:var(--violet);font-weight:700">UI Framework</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Concurrent rendering, Strict Mode enabled. Component tree is split by feature — no monolithic pages.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--cyan);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">🔷</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">TypeScript 5.9</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(34,211,238,.15);color:var(--cyan);font-weight:700">Type Safety</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Strict mode on. All API shapes defined once in <code style="color:var(--cyan)">src/types/api.ts</code> — no duplicate types anywhere.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--pink);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">🔄</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">TanStack Query v5</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(244,114,182,.15);color:var(--pink);font-weight:700">Server State</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Handles caching, background refetch, and invalidation. Mutations invalidate relevant query keys — UI always stays in sync.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--amber);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">�</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">Zustand v5</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--amber);font-weight:700">UI State</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">One store per concern — modals, auth token, AI workflow. Never holds server data. Auth store persisted to localStorage.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--green);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">🎨</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">Tailwind CSS v4</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--green);font-weight:700">Styling</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Utility-only — no custom CSS files, no <code style="color:var(--green)">@apply</code>. Dark mode via a single class toggle.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid #f8fafc;display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">📋</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">React Hook Form + Zod</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(248,250,252,.1);color:#f8fafc;font-weight:700">Forms</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Every form uses <code style="color:#f8fafc">zodResolver</code>. Schemas live in <code style="color:#f8fafc">features/*/schemas/</code> — never inline in components.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--violet);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">🧲</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">@dnd-kit</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(139,92,246,.2);color:var(--violet);font-weight:700">Drag &amp; Drop</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Accessible, touch-friendly DnD for both backlog reordering and sprint board column moves. Optimistic updates on drag end.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--cyan);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">⚡</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">Vite 8 + React Router v8</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(34,211,238,.15);color:var(--cyan);font-weight:700">Build + Routing</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Sub-second HMR in dev. Routes guarded by <code style="color:var(--cyan)">ProtectedRoute</code> and <code style="color:var(--cyan)">GuestRoute</code> wrappers — no auth logic inside pages.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--pink);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">🛡️</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">Zod v4</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(244,114,182,.15);color:var(--pink);font-weight:700">Validation</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Schema-first validation paired with React Hook Form. Every schema lives in <code style="color:var(--pink)">features/*/schemas/</code> and exports its inferred TypeScript type.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--amber);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">✨</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">lucide-react v0.469</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--amber);font-weight:700">Icons</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">The only icon library in the project — 1000+ consistent SVG icons as React components, tree-shaken so unused icons add zero bytes to the bundle.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:20px 24px;border-left:4px solid var(--green);display:flex;gap:14px;align-items:flex-start">
+        <div style="font-size:32px;flex-shrink:0">📅</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <b style="font-size:18px">date-fns v4</b>
+            <span style="font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--green);font-weight:700">Dates</span>
+          </div>
+          <span style="color:var(--muted);font-size:15px;line-height:1.6">Lightweight, modular date utilities — formats sprint dates, calculates days remaining, and handles due-date display. No heavy moment.js dependency.</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 16. Feature Structure -->
+  <section class="slide">
+    <span class="kicker reveal">07 · Architecture</span>
+    <h2 class="reveal">Feature-folder structure — every slice is self-contained</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:4px">
+      <div class="reveal">
+        <div class="glass" style="padding:28px 30px;font-family:'Courier New',monospace;font-size:15px;line-height:2;color:#e2e8f0;">
+          <span style="color:var(--cyan);font-weight:700">src/features/</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">├── ai/</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">├── api/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b;font-size:13px">← HTTP calls</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">├── components/</span>&nbsp;<span style="color:#64748b;font-size:13px">← UI</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">├── hooks/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b;font-size:13px">← queries &amp; mutations</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">├── schemas/</span>&nbsp;&nbsp;&nbsp;<span style="color:#64748b;font-size:13px">← Zod validation</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">└── store/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b;font-size:13px">← Zustand UI state</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">├── backlog/</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">├── board/</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">├── projects/</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">├── sprints/</span><br>
+          &nbsp;&nbsp;<span style="color:var(--violet)">└── todos/</span>
+        </div>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="glass reveal" style="padding:20px 22px;border-left:4px solid var(--violet)">
+          <b style="color:var(--text);display:block;margin-bottom:4px">api/</b>
+          <span style="color:var(--muted);font-size:17px">Pure async functions — no React, no hooks. Only place that calls <code style="color:var(--cyan)">apiClient</code>.</span>
+        </div>
+        <div class="glass reveal" style="padding:20px 22px;border-left:4px solid var(--cyan)">
+          <b style="color:var(--text);display:block;margin-bottom:4px">hooks/</b>
+          <span style="color:var(--muted);font-size:17px">TanStack Query wrappers — <code style="color:var(--cyan)">useQuery</code> for reads, <code style="color:var(--cyan)">useMutation</code> for writes. Invalidate on success.</span>
+        </div>
+        <div class="glass reveal" style="padding:20px 22px;border-left:4px solid var(--pink)">
+          <b style="color:var(--text);display:block;margin-bottom:4px">store/</b>
+          <span style="color:var(--muted);font-size:17px">Zustand for UI state only — modals, auth token, AI workflow. <em>Never</em> stores server data.</span>
+        </div>
+        <div class="glass reveal" style="padding:20px 22px;border-left:4px solid var(--amber)">
+          <b style="color:var(--text);display:block;margin-bottom:4px">schemas/</b>
+          <span style="color:var(--muted);font-size:17px">Zod schemas paired with React Hook Form — every form is fully validated.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17. API Integration Flow -->
+  <section class="slide">
+    <span class="kicker reveal">08 · Data Flow</span>
+    <h2 class="reveal">From UI interaction to server and back</h2>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px">
+
+      <!-- Row 1: Component → Hook -->
+      <div style="display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;gap:0" class="reveal">
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--violet)">
+          <div style="font-size:28px;margin-bottom:6px">🖥️</div>
+          <b style="font-size:18px">Component / Page</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px">Calls a hook, renders data</p>
+        </div>
+        <div style="text-align:center;font-size:26px;color:var(--violet)">→</div>
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--cyan)">
+          <div style="font-size:28px;margin-bottom:6px">🪝</div>
+          <b style="font-size:18px">Feature Hook</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px"><code style="color:var(--cyan)">useQuery</code> / <code style="color:var(--cyan)">useMutation</code><br>TanStack Query</p>
+        </div>
+        <div style="text-align:center;font-size:26px;color:var(--cyan)">→</div>
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--pink)">
+          <div style="font-size:28px;margin-bottom:6px">📡</div>
+          <b style="font-size:18px">API Module</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px">Pure async function<br><code style="color:var(--pink)">features/*/api/</code></p>
+        </div>
+      </div>
+
+      <!-- Row 2: Axios → Backend → Cache -->
+      <div style="display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;gap:0" class="reveal">
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--pink)">
+          <div style="font-size:28px;margin-bottom:6px">🔐</div>
+          <b style="font-size:18px">Axios Client</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px">Single instance · attaches<br>Bearer token · 401 → logout</p>
+        </div>
+        <div style="text-align:center;font-size:26px;color:var(--pink)">→</div>
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--amber)">
+          <div style="font-size:28px;margin-bottom:6px">☁️</div>
+          <b style="font-size:18px">Backend API</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px">REST · typed with<br><code style="color:var(--amber)">src/types/api.ts</code></p>
+        </div>
+        <div style="text-align:center;font-size:26px;color:var(--amber)">↩</div>
+        <div class="glass" style="padding:18px 22px;text-align:center;border-top:3px solid var(--green)">
+          <div style="font-size:28px;margin-bottom:6px">⚡</div>
+          <b style="font-size:18px">Query Cache</b>
+          <p style="color:var(--muted);font-size:15px;margin-top:4px">Auto-invalidated on mutation<br>Zustand mirrors sync state</p>
+        </div>
+      </div>
+
+      <!-- Key rules bar -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="reveal">
+        <div class="glass" style="padding:14px 18px;border-left:3px solid var(--violet);font-size:15px;color:var(--muted)">
+          ❌ Never call <code style="color:var(--cyan)">apiClient</code> from a component or hook directly
+        </div>
+        <div class="glass" style="padding:14px 18px;border-left:3px solid var(--cyan);font-size:15px;color:var(--muted)">
+          ❌ Never store server data in Zustand — invalidate the query instead
+        </div>
+        <div class="glass" style="padding:14px 18px;border-left:3px solid var(--green);font-size:15px;color:var(--muted)">
+          ✅ All types live in <code style="color:var(--amber)">src/types/api.ts</code> — single source of truth
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- UX highlights -->
+  <section class="slide">
+    <span class="kicker reveal">09 · User Experience</span>
+    <h2 class="reveal">UX decisions that make the difference</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px">
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid var(--violet);display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">⚡</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">Optimistic Updates</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Dragging a card between columns updates the UI instantly — no waiting for the server. If the request fails, it rolls back automatically.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid var(--cyan);display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">🛡️</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">Unsaved Change Guard</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Closing a todo form with unsaved edits triggers a confirmation dialog — you never lose work by accident.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid var(--pink);display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">🌙</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">Dark &amp; Light Mode</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Full theme support with a single toggle — every component adapts, no half-baked dark mode.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid var(--amber);display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">🔍</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">Backlog Search &amp; Filters</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Search by key, title, or label. Filter by priority and type. Drag-to-reorder is disabled when filters are active so the order stays predictable.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid var(--green);display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">🤖</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">AI Is Always Optional</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Every AI suggestion requires explicit user approval before anything is saved. The tool assists — it never acts on your behalf silently.</span>
+        </div>
+      </div>
+
+      <div class="glass reveal" style="padding:24px 26px;border-left:4px solid #f8fafc;display:flex;gap:16px;align-items:flex-start">
+        <div style="font-size:36px;flex-shrink:0">♿</div>
+        <div>
+          <b style="font-size:19px;display:block;margin-bottom:6px">Accessible Forms</b>
+          <span style="color:var(--muted);font-size:17px;line-height:1.6">Every input has a visible label, inline validation feedback, and keyboard navigation — scoring 97 on Lighthouse Accessibility.</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- What's Next -->
+  <section class="slide">
+    <span class="kicker reveal">10 · What's Next</span>
+    <h2 class="reveal">Version 2 — features on the roadmap</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px">
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--violet);min-height:200px">
+        <div class="p-icon">🤝</div>
+        <h3>Real-time Collaboration</h3>
+        <p>Multiple users on the same board — live cursor presence, instant updates via WebSockets.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--cyan);min-height:200px">
+        <div class="p-icon">📊</div>
+        <h3>Sprint Analytics</h3>
+        <p>Burndown charts, velocity trends, and cycle-time reports to track team performance over time.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--pink);min-height:200px">
+        <div class="p-icon">🔔</div>
+        <h3>Notifications</h3>
+        <p>In-app and email alerts when a todo is assigned, a sprint starts, or a deadline is approaching.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--amber);min-height:200px">
+        <div class="p-icon">🔗</div>
+        <h3>Integrations</h3>
+        <p>Connect with GitHub to auto-link commits and PRs to todos, and Slack for sprint notifications.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid var(--green);min-height:200px">
+        <div class="p-icon">📱</div>
+        <h3>Mobile App</h3>
+        <p>A React Native companion app — check your sprint board and move tasks from anywhere.</p>
+      </div>
+
+      <div class="glass p-card reveal" style="border-top:4px solid #f8fafc;min-height:200px">
+        <div class="p-icon">🧠</div>
+        <h3>Smarter AI</h3>
+        <p>AI that learns from past sprints — estimates story points automatically and flags scope creep early.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="slide closing">
+    <span class="kicker reveal">11 · Takeaway</span>
+    <p class="small reveal">It's not just about getting more tasks done…</p>
+    <p class="quote reveal grad">The goal is to get the <em>right</em> work done, the <em>right</em> way.</p>
+    <p class="thanks reveal">Thank you! 🙌</p>
+  </section>
+
+</div>
+
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button id="prev">← Prev</button>
+  <button id="next">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsBox = document.getElementById('dots');
+  const progress = document.getElementById('progress');
+  const video = document.getElementById('demo-video');
+  let current = 0;
+
+  // Set video to 2× by default once metadata loads
+  if (video) {
+    video.addEventListener('loadedmetadata', () => { video.playbackRate = 2; });
+    // fallback in case it loads before listener fires
+    video.playbackRate = 2;
+  }
+
+  function setSpeed(rate) {
+    if (!video) return;
+    video.playbackRate = rate;
+    ['1x','15x','2x'].forEach(id => {
+      const btn = document.getElementById('btn-' + id);
+      if (btn) btn.style.background = 'var(--card)', btn.style.color = 'var(--muted)', btn.style.border = '1px solid var(--line)', btn.style.fontWeight = 'normal';
+    });
+    const active = document.getElementById('btn-' + String(rate).replace('.','') + 'x');
+    if (active) {
+      active.style.background = 'linear-gradient(90deg,var(--violet),var(--cyan))';
+      active.style.color = '#fff';
+      active.style.border = 'none';
+      active.style.fontWeight = '700';
+    }
+  }
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('i');
+    d.onclick = () => show(i);
+    dotsBox.appendChild(d);
+  });
+
+  function show(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    [...dotsBox.children].forEach((d, i) => d.classList.toggle('on', i === current));
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  document.getElementById('next').onclick = () => show(current + 1);
+  document.getElementById('prev').onclick = () => show(current - 1);
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) show(current - 1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+
+  show(0);
+</script>
+</body>
+</html>
